@@ -25,7 +25,12 @@ void kernel_main(void) {
     terminal_initialise();
     
     serial_writestring("Calling interrupt 3\n");
-    __asm__ volatile("int3");
+    __asm__ volatile("int $0x03");
+
+    serial_writestring("Calling interrupt 23\n");
+    __asm__ volatile("int $0x17");
+
+
     
     printf("Hello, kernel World!\nHow are you?\n");
 

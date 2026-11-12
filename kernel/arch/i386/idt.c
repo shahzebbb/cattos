@@ -24,7 +24,7 @@ static idt_entry_t idt[256];
 
 static idtr_t idtr;
 
-extern void isr_stub_3(void);
+extern void* isr_stub_table[32];
 
 /* Creates an entry in the IDT table at location `vector`.
    The location of the function that runs is in `isr`. */
@@ -44,16 +44,21 @@ void idt_init() {
     idtr.base = (uintptr_t)&idt[0];
     idtr.limit = (uint16_t)sizeof(idt_entry_t) * 256 - 1;
     
-    idt_set_descriptor(3, (void *)isr_stub_3, 0x8E);
-    
+    for (uint8_t vector = 0; vector < 32; vector++) {
+        idt_set_descriptor(vector, isr_stub_table[vector], 0x8E);
+    }    
     __asm__ volatile(
         "lidt %0" 
         : : 
         "m"(idtr)
     );
+    __asm__ volatile("sti");
 }
 
 /* This function is called by interrupt 3. */
-void exception_handler() {
-    printf("Breakpoint caught!\n");
+void exception_handler(uint32_t vector, uint32_t error_code) {
+    if (error_code)
+        printf("Interrupt with error occured\n");
+    else
+        printf("Interrupt without error occured\n");
 }
