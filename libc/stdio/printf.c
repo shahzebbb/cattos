@@ -27,40 +27,36 @@ int printf(const char* restrict format, ...) {
         %% are printed as %. For example 100%% is 100%. */
         if (format[0] != '%' || format[1] == '%') {
             if (format[0] == '%')
-                format++;
-
+            format++;
+            
             size_t amount = 1;
             
             while (format[amount] && format[amount] != '%')
-                amount++;
-
+            amount++;
+            
             if (amount > maxrem) {
                 // TODO: Set errno to EOVERFLOW.
                 return -1;
             }
-
+            
             if (!print(format, amount))
-                return -1;
-
+            return -1;
+            
             format += amount;
             written += amount;
             continue;
         }
-
+        
         /* If we reach this point then we are at some char
-           starting with %. */
+        starting with %. */
         const char* format_begun_at = format++;
+        
 
         if (*format == 'c') {
             format++;
             
             /* va_arg promotes char to int automatically. */
             char c = (char) va_arg(parameters, int);
-
-            if (!maxrem) {
-                // TODO: Set errno to EOVERFLOW.
-                return -1;
-            }
 
             if (!print(&c, sizeof(c)))
                 return -1;
@@ -70,12 +66,12 @@ int printf(const char* restrict format, ...) {
             format++;
             const char* str = va_arg(parameters, const char*);
             size_t len = strlen(str);
-            
-            if (!maxrem) {
+
+            if (len > maxrem) {
                 // TODO: Set errno to EOVERFLOW.
                 return -1;
             }
-
+            
             if (!print(str, len))
                 return -1;
 
@@ -84,7 +80,7 @@ int printf(const char* restrict format, ...) {
             format = format_begun_at;
             size_t len = strlen(format);
 
-            if (!maxrem) {
+            if (len > maxrem) {
                 // TODO: Set errno to EOVERFLOW.
                 return -1;
             }

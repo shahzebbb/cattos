@@ -3,7 +3,7 @@
 #include <kernel/tty.h>
 #include <kernel/serial.h>
 #include <kernel/panic.h>
-#include <kernel/assert.h>
+#include <kernel/pic.h>
 #include <kernel/gdt.h>
 #include <kernel/idt.h>
 
@@ -20,6 +20,9 @@ void kernel_main(void) {
 
     serial_writestring("Initialising IDT\n");
     idt_init();
+
+    serial_writestring("Remapping PIC\n");
+    pic_remap(0x20, 0x28);
 
     serial_writestring("Initialising terminal\n");
     terminal_initialise();
