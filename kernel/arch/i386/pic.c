@@ -58,7 +58,7 @@ void pic_remap(int master_offset, int worker_offset) {
 
 void pic_send_eoi(uint8_t irq) {
     if (irq >= 8)
-        outb(MASTER_PIC_COMMAND, PIC_EOI);
+        outb(WORKER_PIC_COMMAND, PIC_EOI);
     
     outb(MASTER_PIC_COMMAND, PIC_EOI);
 }

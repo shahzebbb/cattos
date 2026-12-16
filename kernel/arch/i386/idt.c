@@ -1,6 +1,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <kernel/irq.h>
+
 /* Format excepted by x86 when loading the IDT using lidt */
 typedef struct {
     uint16_t limit;
@@ -24,7 +26,7 @@ static idt_entry_t idt[256];
 
 static idtr_t idtr;
 
-extern void* isr_stub_table[32];
+extern void* isr_stub_table[48];
 
 /* Creates an entry in the IDT table at location `vector`.
    The location of the function that runs is in `isr`. */
@@ -44,7 +46,7 @@ void idt_init() {
     idtr.base = (uintptr_t)&idt[0];
     idtr.limit = (uint16_t)sizeof(idt_entry_t) * 256 - 1;
     
-    for (uint8_t vector = 0; vector < 32; vector++) {
+    for (uint8_t vector = 0; vector < 48; vector++) {
         idt_set_descriptor(vector, isr_stub_table[vector], 0x8E);
     }    
     __asm__ volatile(
@@ -54,11 +56,18 @@ void idt_init() {
     );
     __asm__ volatile("sti");
 }
-
-/* This function is called by interrupt 3. */
-void exception_handler(uint32_t vector, uint32_t error_code) {
+static void cpu_exception_handler(uint32_t error_code) {
     if (error_code)
         printf("Interrupt with error occured\n");
     else
         printf("Interrupt without error occured\n");
 }
+
+/* This function is called by interrupt 3. */
+void exception_handler(uint32_t vector, uint32_t error_code) {
+    if (vector < 32)
+        cpu_exception_handler(error_code);
+    else
+        irq_handler(vector);
+}
+
